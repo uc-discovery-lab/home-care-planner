@@ -290,6 +290,13 @@ details.steps summary{cursor:pointer;font-weight:600;min-height:32px}
       if (win && addDays(start, -14) > today) { lead = 14; bookBy = addDays(start, -lead); peakNote = `That falls in the ${s.peak.label} rush, when slots run out, so book about 2 weeks before it starts.`; }
     }
     if (info.target) { if (s.peak) lead = 14; bookBy = addDays(due, -lead); }
+    // AC is a summer job: if it is overdue in the cool months, plan it before next summer instead of "this week".
+    if (key === "ac" && !info.target && due < today && s.peak) { const ps = nextMD(today, s.peak.from[0], s.peak.from[1]); if (addDays(ps, -14) > addDays(today, 7)) { bookBy = addDays(ps, -14); peakNote = "It's past the usual gap, but an AC isn't needed in the cool months. Book about 2 weeks before summer, unless it isn't cooling properly."; } }
+
+It should now look like this, in this order:
+
+    if (info.target) { if 
+    
     let status = "plan";
     if (bookBy <= addDays(today, 7)) { status = "now"; }
     if (bookBy < today) bookBy = today;

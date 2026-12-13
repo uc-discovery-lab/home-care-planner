@@ -369,7 +369,7 @@ details.steps summary{cursor:pointer;font-weight:600;min-height:32px}
     const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Home Care Planner//EN", "CALSCALE:GREGORIAN"];
-    actions.filter((a) => a.tool === "plan_next").forEach((a, i) => {
+    actions.filter((a) => a.tool === "plan_next" && a.fb !== "not").forEach((a, i) => {
       lines.push("BEGIN:VEVENT", `UID:hcp-${ymd(today)}-${i}-${a.service}@home-care-planner`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(a.bookBy)}`, `DTEND;VALUE=DATE:${ymd(addDays(a.bookBy, 1))}`,
         `SUMMARY:${esc("Book " + a.name + (a.due < today ? " (overdue since " : " (due around ") + fmtM(a.due) + ")")}`, `DESCRIPTION:${esc(a.why + " Reminder from Home Care Planner. It does not book for you.")}`,
         "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc("Book " + a.name)}`, "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
@@ -524,7 +524,7 @@ function showLog() {
 }
 
 function asText() {
-  return "My home care plan (" + H.fmt(today) + ")\n" + plan.filter((a) => a.tool !== "decline").map((a) => {
+  return "My home care plan (" + H.fmt(today) + ")\n" + plan.filter((a) => a.tool !== "decline" && a.fb !== "not").map((a) => {
     const when = a.status === "plan" ? "book by " + H.fmt(a.bookBy) : a.status === "now" ? "book this week" : a.status === "urgent" ? "needs attention now" : a.status === "ask" ? "add when it was last done" : "nothing to plan";
     return "- " + a.name + ": " + when;
   }).join("\n");

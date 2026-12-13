@@ -546,7 +546,7 @@ $("cal").addEventListener("click", () => {
 });
 $("f").addEventListener("submit", (e) => { e.preventDefault(); run(); });
 $("clear").addEventListener("click", () => { $("t").value = ""; $("jd").value = ""; document.querySelectorAll("#chk input").forEach((c) => (c.checked = false)); plan = []; trace = []; $("msg").textContent = ""; render(); try { localStorage.removeItem("hcp-draft"); } catch (e) {} });
-try { const d = localStorage.getItem("hcp-draft"); if (d) $("t").value = d; } catch (e) {}
+try { const d = localStorage.getItem("hcp-draft"); if (false) $("t").value = d; } catch (e) {}
 }
 </script>
 </body>

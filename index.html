@@ -75,7 +75,7 @@ details.steps summary{cursor:pointer;font-weight:600;min-height:32px}
     <div class="grid">
       <form class="in" id="f">
         <label for="jd">What did you just get done?</label>
-        <div class="row"><select id="jd" aria-label="Job just done"></select><input type="month" id="jm" aria-label="When it was done"></div>
+        <div class="row"><select id="jd" aria-label="Job just done"></select><input type="date" id="jm" aria-label="When it was done"></div>
         <label for="t">Anything else that's done, due or wrong? <span class="opt">(optional)</span></label>
         <textarea id="t" placeholder="For example: Deep cleaning was done before Diwali last year. Saw cockroaches in the kitchen this week."></textarea>
         <details class="chk" id="chkBox"><summary>Do you also have any of these at home? <span class="opt">(optional)</span></summary><p class="opt">Tick only what you have. I'll ask when each was last done; nothing is added unless you tick it.</p><div id="chk"></div></details>
@@ -403,16 +403,16 @@ const KW = { ac: "AC service", deep: "full home deep cleaning", bathroom: "bathr
 const HAVE = [["ac", "AC", "an AC"], ["ro", "Water purifier", "a water purifier"], ["geyser", "Geyser", "a geyser"], ["appliance", "Washing machine or fridge", "a washing machine"], ["sofa", "Sofa or carpets", "a sofa"]];
 const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 $("jd").innerHTML = `<option value="">Choose a job</option>` + Object.keys(KW).map((k) => `<option value="${k}">${esc(H.SERVICES[k].name)}</option>`).join("");
-$("jm").value = ym(new Date()); $("jm").max = ym(new Date());
+const ymd = (d) => ym(d) + "-" + String(d.getDate()).padStart(2, "0"); $("jm").value = ymd(new Date()); $("jm").max = ymd(new Date());
 $("chk").innerHTML = HAVE.map(([k, l]) => `<label><input type="checkbox" value="${k}">${esc(l)}</label>`).join("");
 function justDone() {
   const k = $("jd").value; if (!k || !$("jm").value) return "";
-  const [y, m] = $("jm").value.split("-").map(Number), now = new Date();
+  const [y, m, dd] = $("jm").value.split("-").map(Number), now = new Date();
   const when = y === now.getFullYear() && m === now.getMonth() + 1 ? "this month" : "in " + new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long" }).toLowerCase() + " " + y;
-  return `${KW[k]} done ${when}.`;
+  return `${KW[k]} done on ${dd || 15}/${m}/${y}.`;
 }
-$("ex").innerHTML = EXAMPLES.map(([l], i) => `<button type="button" data-i="${i}">${esc(l)}</button>`).join("");
-$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const [, k, back, txt] = EXAMPLES[+b.dataset.i]; const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); $("jd").value = k; $("jm").value = ym(d); $("t").value = txt; run(); });
+$("ex").innerHTML = `<span class="opt">Or try an example:</span> ` + EXAMPLES.map(([l], i) => `<button type="button" data-i="${i}">${esc(l)}</button>`).join("");
+$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const [, k, back, txt] = EXAMPLES[+b.dataset.i]; const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); $("jd").value = k; $("jm").value = ymd(d); $("t").value = txt; run(); });
 
 let plan = [], trace = [], today = new Date();
 let ai = null, aiState = "loading";
